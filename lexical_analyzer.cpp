@@ -131,6 +131,25 @@ void printTokenStream(const vector<Token> &tokens) {
     cout << "\n";
 }
 
+// print token counts total + per-type
+void printCounts(const vector<Token> &tokens) {
+    map<TokenType, int> counts;
+    for (const auto &t : tokens) counts[t.type]++;
+
+    int total = 0;
+    for (const auto &p : counts) total += p.second;
+
+    cout << "\nToken Counts:\n";
+    cout << "Total tokens: " << total << "\n";
+    cout << "Identifiers: " << counts[ID] << "\n";
+    cout << "Integers:    " << counts[INT] << "\n";
+    cout << "Operators:   " << counts[OP] << "\n";
+    cout << "Assignment:  " << counts[ASSIGN] << "\n";
+    cout << "Parentheses: " << (counts[LPAREN] + counts[RPAREN]) << " (LPAREN: " << counts[LPAREN] << ", RPAREN: " << counts[RPAREN] << ")\n";
+    cout << "Semicolon:   " << counts[SEMI] << "\n";
+    cout << "Invalid:     " << counts[INVALID] << "\n";
+}
+
 // print invalid tokens with positions (explicit)
 void printInvalids(const vector<Token> &tokens, const vector<string> &errors) {
     cout << "\nInvalid Tokens / Lexical Errors:\n";
@@ -149,25 +168,6 @@ void printInvalids(const vector<Token> &tokens, const vector<string> &errors) {
             cout << "  token '" << t.value << "' at position " << t.position << "\n";
         }
     }
-}
-
-// print token counts total + per-type
-void printCounts(const vector<Token> &tokens) {
-    map<TokenType, int> counts;
-    for (const auto &t : tokens) counts[t.type]++;
-
-    int total = 0;
-    for (const auto &p : counts) total += p.second;
-
-    cout << "\nToken Counts:\n";
-    cout << "Total tokens: " << total << "\n";
-    cout << "Identifiers: " << counts[ID] << "\n";
-    cout << "Integers:    " << counts[INT] << "\n";
-    cout << "Operators:   " << counts[OP] << "\n";
-    cout << "Assignment:  " << counts[ASSIGN] << "\n";
-    cout << "Parentheses: " << (counts[LPAREN] + counts[RPAREN]) << " (LPAREN: " << counts[LPAREN] << ", RPAREN: " << counts[RPAREN] << ")\n";
-    cout << "Semicolon:   " << counts[SEMI] << "\n";
-    cout << "Invalid:     " << counts[INVALID] << "\n";
 }
 
 int main() {
