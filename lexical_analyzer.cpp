@@ -187,8 +187,8 @@ int main() {
     printCounts(tokens);
     printInvalids(tokens, errors);
 
+    cout << "\nSummary: \n";
     if (!errors.empty()) { // print a short summary to indicate the program status
-        cout << "\nSummary: \n";
         cout << "Detected " << errors.size() << " lexical error(s). Parsing should not proceed until these are fixed.\n";
     } else {
         cout << "No lexical errors detected. Ready for parsing.\n";
