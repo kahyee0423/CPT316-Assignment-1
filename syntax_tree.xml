@@ -1,0 +1,14 @@
+Syntax Tree:
+
+stmt
+├── x
+├── =
+├── expr
+│   ├── term
+│   │   └── factor
+│   │       └── 3
+│   ├── +
+│   └── term
+│       └── factor
+│           └── 4
+└── )
