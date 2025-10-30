@@ -66,6 +66,9 @@ public:
         node->children.push_back(new ASTNode("SEMI", ts.current().value));
         ts.advance();
 
+        if(!ts.atEnd())
+            throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
+
         return node;
     }
 
