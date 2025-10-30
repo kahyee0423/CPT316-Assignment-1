@@ -36,6 +36,7 @@ struct ASTNode {
 //Parses tokens
 class Parser {
     TokenStream &ts;
+    vector<string> errors;
 public:
     Parser(TokenStream &stream) : ts(stream) {}
 
@@ -44,30 +45,33 @@ public:
     ASTNode* parse_stmt() {
         ASTNode* node = new ASTNode("stmt");
 
-        if(ts.current().type != ID)
-            throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": expected identifier");
+        if(ts.current().type != ID){
+            reportError("SyntaxError at position " + to_string(ts.current().position) + ": expected identifier");
+            return node;
+        }
         node->children.push_back(new ASTNode("ID", ts.current().value));
         ts.advance();
 
-        if(ts.current().type != ASSIGN)
-            throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": expected '=' after identifier");
-        node->children.push_back(new ASTNode("ASSIGN", ts.current().value));
-        ts.advance();
+        if(ts.current().type != ASSIGN){
+            reportError("SyntaxError at position " + to_string(ts.current().position) + ": expected '=' after identifier");
+        }else{
+            node->children.push_back(new ASTNode("ASSIGN", ts.current().value));
+            ts.advance();
+        }
 
         node->children.push_back(parse_expr());
 
         if(ts.current().type != SEMI) {
-            if(ts.atEnd()){
-                throw runtime_error("SyntaxError at end of input: missing ';'");
-            } else{
-                throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
-            }
+            if(ts.atEnd())
+                reportError("SyntaxError at end of input: missing ';'");
+        }else{
+            node->children.push_back(new ASTNode("SEMI", ts.current().value));
+            ts.advance();
         }
-        node->children.push_back(new ASTNode("SEMI", ts.current().value));
-        ts.advance();
 
+        // Unexpected token after ;
         if(!ts.atEnd())
-            throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
+            reportError("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
 
         return node;
     }
@@ -82,7 +86,6 @@ public:
             ts.advance();
             node->children.push_back(parse_term());
         }
-
         return node;
     }
 
@@ -157,17 +160,24 @@ public:
                 } else {
                     msg = "expected ')'";
                 }
-                throw runtime_error("SyntaxError at position " + to_string(next.position) + ": " + msg);
-            }
-
+                reportError("SyntaxError at position " + to_string(next.position) + ": " + msg);
+            }else{
             node->children.push_back(new ASTNode("RPAREN", next.value));
             ts.advance();
+            }
         } else {
-            throw runtime_error("SyntaxError at position " + to_string(tok.position) + ": unexpected token '" + tok.value + "'");
+            reportError("SyntaxError at position " + to_string(tok.position) + ": unexpected token '" + tok.value + "'");
         }
 
         return node;
     }
+
+    // record errors
+    void reportError(const string &msg) {
+        errors.push_back(msg);
+    }
+
+    const vector<string>& getErrors() const { return errors; }
 };
 
 //Print syntax tree in tree format
@@ -193,28 +203,28 @@ int main() {
     string line;
     getline(cin, line);
 
-    try {
         vector<string> errors;
         vector<Token> tokens = tokenize(line, errors);
         TokenStream ts(tokens);
         Parser parser(ts);
         ASTNode* root = parser.parse_stmt();
 
-        //Write syntax tree to xml file
+    // Print all syntax errors (if any)
+    const auto& errs = parser.getErrors();
+    if (errs.empty()) {
+        // Write tree to file
         ofstream file("syntax_tree.xml");
         if(!file.is_open()) {
             cerr << "Failed to open file for writing.\n";
             return 1;
         }
-
         file << "Syntax Tree:\n\n";
         printTree(root, file);
-
         file.close();
         cout << "\nSyntax tree successfully generated and saved in 'syntax_tree.xml'.\n";
-
-    } catch(exception &e) {
-        cout << e.what() << endl; //print any syntax error
+    } else {
+        cout << "\nSyntax error(s):\n";
+        for (const auto &e : errs) cout << e << "\n";
     }
 
     return 0;
