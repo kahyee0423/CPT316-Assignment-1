@@ -1,19 +1,20 @@
-#include <iostream>
+/*#include <iostream>
 #include <string>
 #include <vector>
 #include <map>
 #include <cctype>
-#include <iomanip>
+#include <iomanip>*/
+#include "lexical_analyzer.h"
 
 using namespace std;
 
-enum TokenType { ID, INT, OP, ASSIGN, LPAREN, RPAREN, SEMI, INVALID }; // define enum
+//enum TokenType { ID, INT, OP, ASSIGN, LPAREN, RPAREN, SEMI, INVALID }; // define enum
 
-struct Token { // define struct for Token
+/*struct Token { // define struct for Token
     TokenType type;
     string value;
     int position; 
-};
+};*/
 
 // Convert TokenType to readable string
 string tokenTypeToString(TokenType t) {
@@ -170,7 +171,7 @@ void printInvalids(const vector<Token> &tokens, const vector<string> &errors) {
     }
 }
 
-int main() {
+/*int main() {
     cout << "COMPY Lexical Analyzer\n\nEnter one expression statement\n";
     cout << "(Example: x = (3 + 5) * 2; )\n\n";
 
@@ -195,4 +196,4 @@ int main() {
     }
 
     return 0;
-}
+}*/

@@ -1,76 +1,71 @@
-#include <iostream>
-#include <vector>
-#include <string>
-#include <fstream>
-#include <cctype>
-#include "lexical_analyzer.cpp"
-using namespace std;
 
-class TokenStream {
-    vector<Token> tokens; //using tokens from lexical analyzer
-    size_t index = 0;
-public:
-    TokenStream(const vector<Token> &toks) : tokens(toks) {}
+#include "syntax_analyzer.h"
 
-    // return the current token
-    Token current() {
-        if(index < tokens.size()) return tokens[index];
-        return {INVALID, "", (int)(tokens.empty() ? 0 : tokens.back().position + (int)tokens.back().value.size())};
-    }
+TokenStream::TokenStream(const vector<Token> &toks) : tokens(toks) {}
 
-    // move to the next token
-    void advance() { if(index < tokens.size()) index++; }
+// return the current token
+Token TokenStream::current() {
+    if(index < tokens.size()) return tokens[index];
+    return {INVALID, "", (int)(tokens.empty() ? 0 : tokens.back().position + (int)tokens.back().value.size())};
+}
 
-    // check if at the end of token list
-    bool atEnd() { return index >= tokens.size(); }
-};
+// move to the next token
+void TokenStream::advance() { if(index < tokens.size()) index++; }
+
+// check if at the end of token list
+bool TokenStream::atEnd() { return index >= tokens.size(); }
 
 // AST Node
-struct ASTNode {
-    string type;
-    string value;
-    vector<ASTNode*> children;
-    ASTNode(string t, string v="") : type(t), value(v) {}
-};
+ASTNode::ASTNode(string t, string v) : type(t), value(v) {}
+
 
 //Parses tokens
-class Parser {
-    TokenStream &ts;
-public:
-    Parser(TokenStream &stream) : ts(stream) {}
+Parser::Parser(TokenStream &stream) : ts(stream) {}
+
+// Record syntax error
+void Parser::reportError(const string &msg) {
+    errors.push_back(msg);
+}
 
     // <stmt> → ID = <expr> ;
     // Parses a complete statement: identifier, assignment, expression, and semicolon
-    ASTNode* parse_stmt() {
+    ASTNode* Parser::parse_stmt() {
         ASTNode* node = new ASTNode("stmt");
 
-        if(ts.current().type != ID)
-            throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": expected identifier");
+        if(ts.current().type != ID){
+            reportError("SyntaxError at position " + to_string(ts.current().position) + ": expected identifier");
+            return node;
+        }
         node->children.push_back(new ASTNode("ID", ts.current().value));
         ts.advance();
 
-        if(ts.current().type != ASSIGN)
-            throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": expected '=' after identifier");
+
+        if(ts.current().type != ASSIGN){
+            reportError("SyntaxError at position " + to_string(ts.current().position) + ": expected '=' after identifier");
+        }
         node->children.push_back(new ASTNode("ASSIGN", ts.current().value));
         ts.advance();
 
         node->children.push_back(parse_expr());
 
-        if(ts.current().type != SEMI) {
-            if(ts.atEnd()){
-                throw runtime_error("SyntaxError at end of input: missing ';'");
-            } else{
-                throw runtime_error("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
+        if (ts.current().type != SEMI) {
+                if (ts.atEnd())
+                    reportError("SyntaxError at end of input: missing ';'");
+                else
+                    reportError("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
+                return node;
             }
-        }
-        node->children.push_back(new ASTNode("SEMI", ts.current().value));
-        ts.advance();
+            node->children.push_back(new ASTNode("SEMI", ts.current().value));
+            ts.advance();
 
+        // Unexpected token after ;
+        if(!ts.atEnd())
+            reportError("SyntaxError at position " + to_string(ts.current().position) + ": unexpected token '" + ts.current().value + "'");
         return node;
     }
 
     // Parses an expression: a term optionally followed by '+' or '-' and another term
-    ASTNode* parse_expr() {
+    ASTNode* Parser::parse_expr() {
         ASTNode* node = new ASTNode("expr");
         node->children.push_back(parse_term());
 
@@ -84,7 +79,7 @@ public:
     }
 
     // Parses a term: a factor optionally followed by '*' or '/' and another factor
-    ASTNode* parse_term() {
+    ASTNode* Parser::parse_term() {
         ASTNode* node = new ASTNode("term");
         node->children.push_back(parse_factor());
 
@@ -99,7 +94,7 @@ public:
 
     // <expr> inside parentheses
     // same as <expr> but used after '('
-    ASTNode* parse_expr_in_paren() {
+    ASTNode* Parser::parse_expr_in_paren() {
         ASTNode* node = new ASTNode("expr");
         node->children.push_back(parse_term_in_paren());
 
@@ -113,7 +108,7 @@ public:
     }
 
     // <term> inside parentheses
-    ASTNode* parse_term_in_paren() {
+    ASTNode* Parser::parse_term_in_paren() {
         ASTNode* node = new ASTNode("term");
         node->children.push_back(parse_factor());
 
@@ -133,7 +128,7 @@ public:
 
     // <factor> → INT | ID | '(' <expr> ')'
     // Parses a single factor: integer, identifier, or parenthesized expression.
-    ASTNode* parse_factor() {
+    ASTNode* Parser::parse_factor() {
         ASTNode* node = new ASTNode("factor");
         Token tok = ts.current();
 
@@ -154,21 +149,24 @@ public:
                 } else {
                     msg = "expected ')'";
                 }
-                throw runtime_error("SyntaxError at position " + to_string(next.position) + ": " + msg);
+                reportError("SyntaxError at position " + to_string(next.position) + ": " + msg);
+            }else{
+                node->children.push_back(new ASTNode("RPAREN", next.value));
+                ts.advance();
             }
-
-            node->children.push_back(new ASTNode("RPAREN", next.value));
-            ts.advance();
         } else {
-            throw runtime_error("SyntaxError at position " + to_string(tok.position) + ": unexpected token '" + tok.value + "'");
+            reportError("SyntaxError at position " + to_string(tok.position) + ": unexpected token '" + tok.value + "'");
         }
 
         return node;
     }
-};
+//};
 
+
+    //const vector<string>& getErrors() const { return errors; }
+//};
 //Print syntax tree in tree format
-void printTree(ASTNode* node, ostream &out, string prefix = "", bool isLast = true, bool isRoot = true) {
+void printTree(ASTNode* node, ostream &out, string prefix, bool isLast, bool isRoot) {
     if (isRoot) {
 
         out << (node->value.empty() ? node->type : node->value) << "\n";
@@ -185,7 +183,7 @@ void printTree(ASTNode* node, ostream &out, string prefix = "", bool isLast = tr
     }
 }
 
-int main() {
+/*int main() {
     cout << "Enter a statement (e.g., x = (3 + 5) * 2;):\n";
     string line;
     getline(cin, line);
@@ -215,4 +213,4 @@ int main() {
     }
 
     return 0;
-}
+}*/
