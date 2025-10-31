@@ -1,4 +1,3 @@
-
 #include "syntax_analyzer.h"
 
 TokenStream::TokenStream(const vector<Token> &toks) : tokens(toks) {}
@@ -18,7 +17,6 @@ bool TokenStream::atEnd() { return index >= tokens.size(); }
 // AST Node
 ASTNode::ASTNode(string t, string v) : type(t), value(v) {}
 
-
 //Parses tokens
 Parser::Parser(TokenStream &stream) : ts(stream) {}
 
@@ -26,7 +24,6 @@ Parser::Parser(TokenStream &stream) : ts(stream) {}
 void Parser::reportError(const string &msg) {
     errors.push_back(msg);
 }
-
     // <stmt> → ID = <expr> ;
     // Parses a complete statement: identifier, assignment, expression, and semicolon
     ASTNode* Parser::parse_stmt() {
@@ -38,7 +35,6 @@ void Parser::reportError(const string &msg) {
         }
         node->children.push_back(new ASTNode("ID", ts.current().value));
         ts.advance();
-
 
         if(ts.current().type != ASSIGN){
             reportError("SyntaxError at position " + to_string(ts.current().position) + ": expected '=' after identifier");
@@ -74,7 +70,6 @@ void Parser::reportError(const string &msg) {
             ts.advance();
             node->children.push_back(parse_term());
         }
-
         return node;
     }
 
@@ -116,13 +111,11 @@ void Parser::reportError(const string &msg) {
         if(ts.current().type == OP && (ts.current().value == "*" || ts.current().value == "/")) {
             return node; 
         }
-
         while(ts.current().type == OP && (ts.current().value == "*" || ts.current().value == "/")) {
             node->children.push_back(new ASTNode("OP", ts.current().value));
             ts.advance();
             node->children.push_back(parse_factor());
         }
-
         return node;
     }
 
@@ -157,14 +150,9 @@ void Parser::reportError(const string &msg) {
         } else {
             reportError("SyntaxError at position " + to_string(tok.position) + ": unexpected token '" + tok.value + "'");
         }
-
         return node;
     }
-//};
 
-
-    //const vector<string>& getErrors() const { return errors; }
-//};
 //Print syntax tree in tree format
 void printTree(ASTNode* node, ostream &out, string prefix, bool isLast, bool isRoot) {
     if (isRoot) {
@@ -182,35 +170,3 @@ void printTree(ASTNode* node, ostream &out, string prefix, bool isLast, bool isR
         printTree(node->children[i], out, prefix, i == node->children.size() - 1, false);
     }
 }
-
-/*int main() {
-    cout << "Enter a statement (e.g., x = (3 + 5) * 2;):\n";
-    string line;
-    getline(cin, line);
-
-    try {
-        vector<string> errors;
-        vector<Token> tokens = tokenize(line, errors);
-        TokenStream ts(tokens);
-        Parser parser(ts);
-        ASTNode* root = parser.parse_stmt();
-
-        //Write syntax tree to xml file
-        ofstream file("syntax_tree.xml");
-        if(!file.is_open()) {
-            cerr << "Failed to open file for writing.\n";
-            return 1;
-        }
-
-        file << "Syntax Tree:\n\n";
-        printTree(root, file);
-
-        file.close();
-        cout << "\nSyntax tree successfully generated and saved in 'syntax_tree.xml'.\n";
-
-    } catch(exception &e) {
-        cout << e.what() << endl; //print any syntax error
-    }
-
-    return 0;
-}*/

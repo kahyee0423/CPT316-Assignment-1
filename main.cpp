@@ -13,6 +13,7 @@ int main() {
     getline(cin, input);
 
     // === Lexical Analysis ===
+    cout << "=== Lexical Analysis ===";
     vector<string> errors;
     vector<Token> tokens = tokenize(input, errors);
 
@@ -26,6 +27,7 @@ int main() {
     }
 
     // === Syntax Analysis ===
+    cout << "\n=== Syntax Analysis ===";
     try {
         TokenStream ts(tokens);
         Parser parser(ts);
@@ -45,6 +47,9 @@ int main() {
             file << "Syntax Tree:\n\n";
             printTree(root, file);
             file.close();
+            cout << "\nSyntax Tree:\n\n";
+            printTree(root, cout);
+
 
             cout << "Syntax tree saved to 'syntax_tree.xml'.\n";
         } else {

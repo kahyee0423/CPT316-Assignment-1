@@ -1,20 +1,6 @@
-/*#include <iostream>
-#include <string>
-#include <vector>
-#include <map>
-#include <cctype>
-#include <iomanip>*/
 #include "lexical_analyzer.h"
 
 using namespace std;
-
-//enum TokenType { ID, INT, OP, ASSIGN, LPAREN, RPAREN, SEMI, INVALID }; // define enum
-
-/*struct Token { // define struct for Token
-    TokenType type;
-    string value;
-    int position; 
-};*/
 
 // Convert TokenType to readable string
 string tokenTypeToString(TokenType t) {
@@ -170,30 +156,3 @@ void printInvalids(const vector<Token> &tokens, const vector<string> &errors) {
         }
     }
 }
-
-/*int main() {
-    cout << "COMPY Lexical Analyzer\n\nEnter one expression statement\n";
-    cout << "(Example: x = (3 + 5) * 2; )\n\n";
-
-    string input;
-    cout << "Input: ";
-    getline(cin, input); // get input from user
-
-    cout << "Processing your input...\n";
-
-    vector<string> errors;
-    vector<Token> tokens = tokenize(input, errors);
-
-    printTokenStream(tokens);
-    printCounts(tokens);
-    printInvalids(tokens, errors);
-
-    cout << "\nSummary: \n";
-    if (!errors.empty()) { // print a short summary to indicate the program status
-        cout << "Detected " << errors.size() << " lexical error(s). Parsing should not proceed until these are fixed.\n";
-    } else {
-        cout << "No lexical errors detected. Ready for parsing.\n";
-    }
-
-    return 0;
-}*/
