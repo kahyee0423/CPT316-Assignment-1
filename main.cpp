@@ -36,7 +36,7 @@ int main() {
         // 🔹 NEW BLOCK: check for syntax errors collected by parser
         const auto& errs = parser.getErrors();
         if (errs.empty()) {
-            cout << "\n✅ Parsing successful! Generating syntax tree...\n";
+            cout << "\nParsing successful! Generating syntax tree...\n";
 
             ofstream file("syntax_tree.xml");
             if (!file.is_open()) {
