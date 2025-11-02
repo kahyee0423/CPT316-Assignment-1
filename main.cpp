@@ -13,7 +13,7 @@ int main() {
     getline(cin, input);
 
     // === Lexical Analysis ===
-    cout << "=== Lexical Analysis ===";
+    cout << "\n=== Lexical Analysis ===";
     vector<string> errors;
     vector<Token> tokens = tokenize(input, errors);
 
