@@ -6,7 +6,7 @@
 using namespace std;
 
 int main() {
-    cout << "COMPY Compiler Frontend\n";
+    cout << "COMPY Compiler\n";
     cout << "Enter an expression statement (e.g., x = (3 + 5) * 2;):\n> ";
 
     string input;
