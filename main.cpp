@@ -38,20 +38,26 @@ int main() {
         if (errs.empty()) {
             cout << "\nParsing successful! Generating syntax tree...\n";
 
-            ofstream file("syntax_tree.xml");
-            if (!file.is_open()) {
+            cout << "\nSyntax Tree:\n\n";
+            printTree(root, cout);
+
+            ofstream dotFile("syntax_tree.dot");
+            if (!dotFile.is_open()) {
                 cerr << "Failed to open file for writing.\n";
                 return 1;
             }
 
-            file << "Syntax Tree:\n\n";
-            printTree(root, file);
-            file.close();
-            cout << "\nSyntax Tree:\n\n";
-            printTree(root, cout);
+            dotFile << "digraph SyntaxTree {\n";
+            dotFile << "  node [shape=ellipse, style=filled, fillcolor=lightyellow, fontname=\"Arial\"];\n";
+            dotFile << "  edge [color=gray50];\n";
+            int id = 0;
+            generateGraphviz(root, dotFile, id);
+            dotFile << "}\n";
+            dotFile.close();
+            system("dot -Tpng syntax_tree.dot -o syntax_tree.png");
 
 
-            cout << "Syntax tree saved to 'syntax_tree.xml'.\n";
+            cout << "Syntax tree saved to 'syntax_tree.png'.\n";
         } else {
             cout << "\nSyntax error(s):\n";
             for (const auto &e : errs)

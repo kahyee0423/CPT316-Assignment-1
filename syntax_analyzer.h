@@ -4,6 +4,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <fstream>
 #include "lexical_analyzer.h"
 
 using namespace std;
@@ -45,5 +46,7 @@ public:
 };
 
 void printTree(ASTNode* node, ostream &out, string prefix = "", bool isLast = true, bool isRoot = true);
+
+void generateGraphviz(ASTNode* node, ofstream &out, int &id, int parentId = -1);
 
 #endif

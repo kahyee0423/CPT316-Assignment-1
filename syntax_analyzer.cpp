@@ -170,3 +170,18 @@ void printTree(ASTNode* node, ostream &out, string prefix, bool isLast, bool isR
         printTree(node->children[i], out, prefix, i == node->children.size() - 1, false);
     }
 }
+
+void generateGraphviz(ASTNode* node, ofstream &out, int &id, int parentId) {
+    int currentId = id++;
+    string label = node->value.empty() ? node->type : node->value;
+
+    for (char &c : label) if (c == '"') c = '\'';
+
+    out << "  node" << currentId << " [label=\"" << label << "\"];\n";
+    if (parentId != -1)
+        out << "  node" << parentId << " -> node" << currentId << ";\n";
+
+    for (auto child : node->children) {
+        generateGraphviz(child, out, id, currentId);
+    }
+}
