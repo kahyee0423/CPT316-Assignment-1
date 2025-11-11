@@ -2,6 +2,9 @@
 
 using namespace std;
 
+const string validIDs = "abcdefghijklmnopqrstuvwxyz";
+const string validDigits = "0123456789";
+
 // Convert TokenType to readable string
 string tokenTypeToString(TokenType t) {
     switch (t) {
@@ -44,32 +47,32 @@ vector<Token> tokenize(const string &input, vector<string> &errors) {
         // Parse full integer (one or more digits)
         if (isdigit(static_cast<unsigned char>(c))) {
             int start = pos;
-            string num;
-            while (pos < n && isdigit(static_cast<unsigned char>(input[pos]))) {
-                num.push_back(input[pos]);
-                pos++;
+            string num(1, c);
+            pos++;
+
+            if (validDigits.find(c) != string::npos) {
+                tokens.push_back({INT, num, start});
+            } else {
+                tokens.push_back({INVALID, num, start});
+                errors.push_back("LexicalError at position " + to_string(start) +
+                                ": invalid digit '" + num + "'");
             }
-            tokens.push_back({INT, num, start});
-            continue; // already advanced pos
+            continue;
         }
 
         // Accept only single lowercase letter as ID for alphabet
         // If a longer identifier (like 'ab' or uppercase 'A'), treat whole contiguous alpha/digit seq as INVALID
         if (isalpha(static_cast<unsigned char>(c))) {
             int start = pos;
-            string seq;
-            while (pos < n && (isalnum(static_cast<unsigned char>(input[pos])) || input[pos] == '_')) {
-                seq.push_back(input[pos]);
-                pos++;
-            }
-            // valid only if exactly 1 char and lowercase a-z
-            if (seq.size() == 1 && islower(static_cast<unsigned char>(seq[0]))) {
-                string v(1, seq[0]);
-                tokens.push_back({ID, v, start});
+            string seq(1, c);
+            pos++;
+
+            if (validIDs.find(c) != string::npos) {
+                tokens.push_back({ID, seq, start});
             } else {
-                // invalid identifier (either multi-char or contains uppercase/underscore)
                 tokens.push_back({INVALID, seq, start});
-                errors.push_back("LexicalError at position " + to_string(start) + ": invalid identifier '" + seq + "'");
+                errors.push_back("LexicalError at position " + to_string(start) +
+                                ": invalid identifier '" + seq + "'");
             }
             continue;
         }
