@@ -2,9 +2,6 @@
 
 using namespace std;
 
-const string validIDs = "abcdefghijklmnopqrstuvwxyz";
-const string validDigits = "0123456789";
-
 // Convert TokenType to readable string
 string tokenTypeToString(TokenType t) {
     switch (t) {
@@ -44,30 +41,46 @@ vector<Token> tokenize(const string &input, vector<string> &errors) {
             continue;
         }
 
-        // Parse full integer (one or more digits)
+        // Parse integer (only single digit allowed by explicit digit declaration)
         if (isdigit(static_cast<unsigned char>(c))) {
             int start = pos;
-            string num(1, c);
-            pos++;
+            string num;
 
-            if (validDigits.find(c) != string::npos) {
-                tokens.push_back({INT, num, start});
-            } else {
-                tokens.push_back({INVALID, num, start});
-                errors.push_back("LexicalError at position " + to_string(start) +
-                                ": invalid digit '" + num + "'");
+            // Loop to gather all consecutive digits
+            while (pos < n) {
+                char ch = input[pos];
+
+                // Explicitly check if ch is a valid digit character
+                if (ch == '0' || ch == '1' || ch == '2' || ch == '3' || ch == '4' ||
+                    ch == '5' || ch == '6' || ch == '7' || ch == '8' || ch == '9') {
+                    num.push_back(ch);
+                    pos++;
+                } else {
+                    // Stop if it's not a digit
+                    break;
+                }
             }
+
+            // Now push the multi-digit token at once
+            tokens.push_back({INT, num, start});
             continue;
         }
 
         // Accept only single lowercase letter as ID for alphabet
-        // If a longer identifier (like 'ab' or uppercase 'A'), treat whole contiguous alpha/digit seq as INVALID
         if (isalpha(static_cast<unsigned char>(c))) {
             int start = pos;
-            string seq(1, c);
-            pos++;
-
-            if (validIDs.find(c) != string::npos) {
+            string seq;
+            while (pos < n && (isalnum(static_cast<unsigned char>(input[pos])) || input[pos] == '_')) {
+                seq.push_back(input[pos]);
+                pos++;
+            }
+            if (seq.size() == 1 && 
+               (seq == "a" || seq == "b" || seq == "c" || seq == "d" || seq == "e" ||
+                seq == "f" || seq == "g" || seq == "h" || seq == "i" || seq == "j" ||
+                seq == "k" || seq == "l" || seq == "m" || seq == "n" || seq == "o" ||
+                seq == "p" || seq == "q" || seq == "r" || seq == "s" || seq == "t" ||
+                seq == "u" || seq == "v" || seq == "w" || seq == "x" || seq == "y" || seq == "z")
+            ) {
                 tokens.push_back({ID, seq, start});
             } else {
                 tokens.push_back({INVALID, seq, start});
@@ -101,7 +114,6 @@ vector<Token> tokenize(const string &input, vector<string> &errors) {
                 pos++;
                 break;
             default:
-                // any other single character is invalid
                 tokens.push_back({INVALID, string(1, c), start});
                 errors.push_back("LexicalError at position " + to_string(start) + ": invalid character '" + string(1, c) + "'");
                 pos++;
@@ -151,7 +163,6 @@ void printInvalids(const vector<Token> &tokens, const vector<string> &errors) {
         cout << e << "\n";
     }
 
-    // Also list invalid token entries from tokens (optional detail)
     cout << "\n(Invalid token details)\n";
     for (const auto &t : tokens) {
         if (t.type == INVALID) {
