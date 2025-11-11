@@ -35,63 +35,65 @@ vector<Token> tokenize(const string &input, vector<string> &errors) {
     while (pos < n) {
         char c = input[pos];
 
-        // Skip whitespace (spaces, tabs)
+        // Skip whitespace
         if (isspace(static_cast<unsigned char>(c))) {
             pos++;
             continue;
         }
 
-        // Parse integer (only single digit allowed by explicit digit declaration)
-        if (isdigit(static_cast<unsigned char>(c))) {
-            int start = pos;
-            string num;
+        int start = pos;
 
-            // Loop to gather all consecutive digits
+        // If digit: try to consume all consecutive digits
+        if (isdigit(static_cast<unsigned char>(c))) {
+            string num;
             while (pos < n) {
                 char ch = input[pos];
-
-                // Explicitly check if ch is a valid digit character
                 if (ch == '0' || ch == '1' || ch == '2' || ch == '3' || ch == '4' ||
                     ch == '5' || ch == '6' || ch == '7' || ch == '8' || ch == '9') {
                     num.push_back(ch);
                     pos++;
                 } else {
-                    // Stop if it's not a digit
                     break;
                 }
             }
-
-            // Now push the multi-digit token at once
-            tokens.push_back({INT, num, start});
+            // After digits, check if next char is letter or underscore, making it invalid
+            if (pos < n && (isalpha(input[pos]) || input[pos] == '_')) {
+                // Consume invalid trailing part
+                while (pos < n && (isalnum(input[pos]) || input[pos] == '_')) {
+                    num.push_back(input[pos]);
+                    pos++;
+                }
+                tokens.push_back({INVALID, num, start});
+                errors.push_back("LexicalError at position " + to_string(start) + ": invalid token '" + num + "'");
+            } else {
+                tokens.push_back({INT, num, start});
+            }
             continue;
         }
 
-        // Accept only single lowercase letter as ID for alphabet
+        // If letter: consume all alphanumeric/underscore chars
         if (isalpha(static_cast<unsigned char>(c))) {
-            int start = pos;
             string seq;
             while (pos < n && (isalnum(static_cast<unsigned char>(input[pos])) || input[pos] == '_')) {
                 seq.push_back(input[pos]);
                 pos++;
             }
+            // Only valid if single lowercase letter
             if (seq.size() == 1 && 
-               (seq == "a" || seq == "b" || seq == "c" || seq == "d" || seq == "e" ||
+                seq == "a" || seq == "b" || seq == "c" || seq == "d" || seq == "e" ||
                 seq == "f" || seq == "g" || seq == "h" || seq == "i" || seq == "j" ||
                 seq == "k" || seq == "l" || seq == "m" || seq == "n" || seq == "o" ||
                 seq == "p" || seq == "q" || seq == "r" || seq == "s" || seq == "t" ||
-                seq == "u" || seq == "v" || seq == "w" || seq == "x" || seq == "y" || seq == "z")
-            ) {
+                seq == "u" || seq == "v" || seq == "w" || seq == "x" || seq == "y" || seq == "z"){
                 tokens.push_back({ID, seq, start});
             } else {
                 tokens.push_back({INVALID, seq, start});
-                errors.push_back("LexicalError at position " + to_string(start) +
-                                ": invalid identifier '" + seq + "'");
+                errors.push_back("LexicalError at position " + to_string(start) + ": invalid identifier '" + seq + "'");
             }
             continue;
         }
 
         // Single-character tokens and operators
-        int start = pos;
         switch (c) {
             case '+': case '-': case '*': case '/':
                 tokens.push_back({OP, string(1, c), start});
@@ -120,7 +122,6 @@ vector<Token> tokenize(const string &input, vector<string> &errors) {
                 break;
         }
     }
-
     return tokens;
 }
 
